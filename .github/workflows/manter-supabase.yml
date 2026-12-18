@@ -1,0 +1,36 @@
+# Mantém os projetos gratuitos do Supabase acordados.
+#
+# O plano gratuito pausa o projeto depois de 7 dias sem uso. Esta rotina faz
+# uma leitura simples a cada 3 dias. O projeto "Gestao" só é consultado se os
+# segredos GESTAO_SUPABASE_URL e GESTAO_SUPABASE_ANON_KEY existirem.
+name: Manter o Supabase ativo
+
+on:
+  schedule:
+    - cron: '17 11 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  manter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site
+        env:
+          URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+          KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          curl -fsS "$URL/rest/v1/artigos?select=id&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -o /dev/null
+          echo "Site: ok"
+      - name: Gestao
+        env:
+          URL: ${{ secrets.GESTAO_SUPABASE_URL }}
+          KEY: ${{ secrets.GESTAO_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then
+            echo "Segredos do Gestao ausentes; pulando."
+            exit 0
+          fi
+          curl -fsS "$URL/rest/v1/" -H "apikey: $KEY" -o /dev/null
+          echo "Gestao: ok"

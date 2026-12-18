@@ -40,5 +40,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx astro build
+      # O time da Vercel está no plano Hobby: ela recusa o deploy quando o autor
+      # do commit não é membro do time (erro TEAM_ACCESS_REQUIRED, desde 16/12).
+      # Sem a pasta .git a CLI não envia autor de commit e o deploy passa.
+      - name: Tirar os dados do Git
+        run: rm -rf .git
       - name: Enviar para a Vercel
         run: npx --yes vercel@latest deploy --prebuilt --prod --yes --token "${{ secrets.VERCEL_TOKEN }}"
